@@ -25,11 +25,34 @@
   .project dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 18px; margin: 18px 0; }
   .project dt { font-weight: 700; }
   .project dd { margin: 0; }
-  .flow { padding: 9px 13px; background: #edf3f5; color: #23465b; font-size: 15px; }
   .links { display: flex; flex-wrap: wrap; gap: 4px 16px; }
-  .synthesis p { margin-top: 10px; }
+  .synthesis { --wire: #6d8491; }
+  .synthesis > p { max-width: 76ch; margin-top: 10px; }
+  .roadmap { margin: 20px 0 0; }
+  .roadmap h3 { margin: 0 0 5px; font-size: 17px; line-height: 1.4; }
+  .roadmap strong { display: block; margin-top: 9px; }
+  .layers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+  .layers li { --layer: #245c72; position: relative; border: 1px solid var(--line); border-top: 4px solid var(--layer); background: #fcfaf6; padding: 13px; font-size: 14px; }
+  .layers li:nth-child(2) { --layer: #785180; }
+  .layers li:nth-child(3) { --layer: #3e6650; }
+  .layers li:nth-child(4) { --layer: #96593b; }
+  .layers li::after { content: ""; position: absolute; top: 100%; left: 50%; height: 15px; border-left: 1px dashed var(--wire); }
+  .layers a { color: var(--layer); }
+  .layer-scale { color: var(--layer); font-weight: 700; }
+  .join { position: relative; margin: 14px 12.5% 0; height: 24px; border-top: 1px dashed var(--wire); }
+  .join::after { content: ""; position: absolute; top: 0; bottom: 4px; left: 50%; border-left: 1px dashed var(--wire); }
+  .join::before { content: ""; position: absolute; bottom: 1px; left: calc(50% - 4px); width: 7px; height: 7px; border: solid var(--wire); border-width: 0 1px 1px 0; transform: rotate(45deg); }
+  .shared { padding: 14px 16px; border: 1px dashed var(--wire); background: #edf3f5; color: #23465b; }
+  .shared p, .destination p { font-size: 15px; }
+  .integration-arrow { text-align: center; color: #486879; line-height: 1.8; }
+  .destination { padding: 14px 16px; background: #254759; color: #fff; }
+  .roadmap figcaption { margin-top: 10px; color: var(--muted); font-size: 14px; }
   footer { margin-top: 20px; color: var(--muted); font-size: 14px; }
-  @media (max-width: 760px) { .overview { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 760px) {
+    .overview, .layers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .layers li::after { display: none; }
+    .join { border-top: 0; margin-top: 4px; }
+  }
   @media (max-width: 460px) {
     main { padding-top: 28px; }
     .project dl { grid-template-columns: 1fr; gap: 4px; }
@@ -53,6 +76,51 @@
     <li><a href="#morphgen">04 MorphGen 虚拟人体<span>组织影像 → 三维器官原型</span></a></li>
   </ol>
 </nav>
+
+<section class="synthesis" id="twin" aria-labelledby="twin-title">
+  <p class="number">整合路线图</p>
+  <h2 id="twin-title">从分子到器官，如何走向虚拟人体</h2>
+  <p>四个项目分别回答：哪里表达什么、细胞受扰动后怎样变化、哪些细胞经常聚在一起、这些变化位于哪个三维结构中。它们是互补的证据层，不是已经串联起来的四个步骤。</p>
+  <figure class="roadmap" aria-labelledby="twin-title" aria-describedby="roadmap-caption">
+    <ol class="layers" aria-label="四个证据层的数据来源与输出">
+      <li>
+        <p class="layer-scale">01 · 分子表达</p>
+        <h3><a href="#cellfield">CellField</a></h3>
+        <p><strong>数据</strong>H&amp;E + 配对 Xenium／Visium</p>
+        <p><strong>交付给整合层</strong>带坐标的预测表达；用配对实测校验</p>
+      </li>
+      <li>
+        <p class="layer-scale">02 · 细胞响应</p>
+        <h3><a href="#epi">虚拟细胞 Epi</a></h3>
+        <p><strong>数据</strong>单细胞扰动数据 + 表观组学</p>
+        <p><strong>交付给整合层</strong>特定细胞状态下的扰动响应预测</p>
+      </li>
+      <li>
+        <p class="layer-scale">03 · 组织邻域</p>
+        <h3><a href="#annotile">模式学习 Annotile</a></h3>
+        <p><strong>数据</strong>空间表达 + 细胞类型和坐标</p>
+        <p><strong>交付给整合层</strong>局部微环境分区及其空间相邻关系</p>
+      </li>
+      <li>
+        <p class="layer-scale">04 · 三维结构</p>
+        <h3><a href="#morphgen">MorphGen</a></h3>
+        <p><strong>数据</strong>光片成像 + 连续组织切片</p>
+        <p><strong>交付给整合层</strong>定位组织、病灶和血管的三维坐标框架</p>
+      </li>
+    </ol>
+    <div class="join" aria-hidden="true"></div>
+    <div class="shared">
+      <h3>整合关键：在同一个体的坐标中对齐不同数据</h3>
+      <p>先在同标本上配准二维切片、三维结构和空间组学，再按细胞状态与邻域关联扰动响应。关联前需验证跨数据来源的可迁移性。每层保留来源、空间尺度和不确定性，区分实测、预测与合成。</p>
+    </div>
+    <div class="integration-arrow" aria-hidden="true">↓</div>
+    <div class="destination">
+      <h3>长期目标：从个体器官模型到虚拟人体</h3>
+      <p>先验证一个器官内的结构、分子与响应能否对应，再扩展到多个器官。把新增测量用于校正模型，以独立观测检验校正后的预测。</p>
+    </div>
+    <figcaption id="roadmap-caption">虚线表示拟整合关系，不代表已接通的数据流。MorphGen 当前展示的是小鼠肺原型，四个项目尚未形成同一个体的数字孪生。</figcaption>
+  </figure>
+</section>
 
 <section class="project" id="cellfield" aria-labelledby="cellfield-title">
   <span id="morphgate"></span>
@@ -108,12 +176,6 @@
     <dt>下一步</dt><dd>用同标本独立地标检验三维配准，逐步扩展到人组织。当前不是人体模型；送药路径是探索预览，药效动画不是疗效验证。</dd>
   </dl>
   <p class="links"><a href="https://kainblue100.github.io/morphgen-lung-3d/viewer/drug_demo_preview.html">交互演示</a><a href="https://kainblue100.github.io/morphgen-lung-3d/viewer/methodology.html">方法、数据与质控</a><a href="https://kainblue100.github.io/coda-mouse-lung-volume/">CODA 体积原型</a></p>
-</section>
-
-<section class="synthesis" id="twin">
-  <h2>四项工作如何衔接</h2>
-  <p class="flow">CellField 补充空间分子信息 → Epi 建模细胞扰动响应 → Annotile 描述邻域模式 → MorphGen 提供三维组织背景</p>
-  <p>这是研究分工，不是已打通的处理流程。要形成个体数字孪生，还需在同一标本上对齐各尺度、用新测量更新模型，并对预测做独立验证。</p>
 </section>
 
 <footer class="links" aria-label="历史资料">
